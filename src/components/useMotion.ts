@@ -2,19 +2,15 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-// Motion preference: the visitor's explicit choice (saved in localStorage)
-// wins; otherwise follow the OS "reduce motion" setting.
+// Motion is on by default; visitors can turn it off with the toggle, and the
+// choice is saved in localStorage.
 const KEY = "motion";
 const EVENT = "motionpref";
-const QUERY = "(prefers-reduced-motion: reduce)";
 
 function subscribe(cb: () => void) {
-  const mql = window.matchMedia(QUERY);
-  mql.addEventListener("change", cb);
   window.addEventListener(EVENT, cb);
   window.addEventListener("storage", cb);
   return () => {
-    mql.removeEventListener("change", cb);
     window.removeEventListener(EVENT, cb);
     window.removeEventListener("storage", cb);
   };
@@ -22,8 +18,7 @@ function subscribe(cb: () => void) {
 
 function snapshot(): "full" | "reduced" {
   const saved = localStorage.getItem(KEY);
-  if (saved === "full" || saved === "reduced") return saved;
-  return window.matchMedia(QUERY).matches ? "reduced" : "full";
+  return saved === "reduced" ? "reduced" : "full";
 }
 
 export function useMotion() {

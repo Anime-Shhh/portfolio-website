@@ -18,10 +18,13 @@ const MENU: { key: SectionKey; label: string; hint: string }[] = [
 
 const WIPE_MS = 560;
 const SWAP_MS = 240;
-// Device intro (home -> section): fly in + overshoot (0-380ms), hold and
-// boot the screen (380-560), dive into the screen (560-900), fade (900-1040).
-const INTRO_MS = 1040;
-const INTRO_SWAP_MS = 760;
+// Phone intro (home -> section). The phone's screen shows the real section,
+// laid out at full viewport size and seen through a phone-shaped window.
+// Fly in + overshoot (0-34%), hold + screen flicker (34-52%), then the phone
+// grows until the window is the viewport and the frame leaves the edges
+// (52-92%). At the end the overlay is pixel-identical to the real page, so
+// swapping it out is invisible.
+const INTRO_MS = 1150;
 
 function isKey(v: string): v is SectionKey {
   return MENU.some((m) => m.key === v);
@@ -45,11 +48,101 @@ function DateStamp() {
   );
 }
 
+const BURST = Array.from({ length: 18 }).map((_, i) => {
+  const a = (i / 18) * Math.PI * 2;
+  const b = a + Math.PI / 18;
+  const r = 90;
+  return `0,0 ${(Math.cos(a) * r).toFixed(2)},${(Math.sin(a) * r).toFixed(2)} ${(Math.cos(b) * r).toFixed(2)},${(Math.sin(b) * r).toFixed(2)}`;
+});
+
+function Backdrop() {
+  return (
+    <div className="bg" aria-hidden="true">
+      <svg className="burst" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice">
+        {BURST.map((p) => (
+          <polygon key={p} points={p} />
+        ))}
+      </svg>
+      <div className="halftone" />
+      <div className="shard shard-1" />
+      <div className="shard shard-2" />
+      <div className="shard shard-3" />
+    </div>
+  );
+}
+
+function MotionToggle({ reduced, onToggle }: { reduced: boolean; onToggle?: () => void }) {
+  return (
+    <button className="motion-toggle" onClick={onToggle} aria-pressed={!reduced} tabIndex={onToggle ? 0 : -1}>
+      Motion <b>{reduced ? "Off" : "On"}</b>
+    </button>
+  );
+}
+
+function PanelView({
+  active,
+  panels,
+  onBack,
+  onTab,
+  scrollRef,
+}: {
+  active: SectionKey | null;
+  panels: Record<SectionKey, React.ReactNode>;
+  onBack?: () => void;
+  onTab?: (k: SectionKey) => void;
+  scrollRef?: React.Ref<HTMLDivElement>;
+}) {
+  const current = MENU.find((m) => m.key === active);
+  return (
+    <section className="panel" aria-hidden={active === null} inert={active === null}>
+      <header className="panel-head">
+        <button className="back" onClick={onBack}>
+          <span aria-hidden="true">◀</span> Back <kbd>Esc</kbd>
+        </button>
+        <nav className="tabs" aria-label="Sections">
+          {MENU.map((m) => (
+            <a
+              key={m.key}
+              href={`#${m.key}`}
+              className={m.key === active ? "on" : ""}
+              aria-current={m.key === active ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                if (m.key !== active) onTab?.(m.key);
+              }}
+            >
+              {m.label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <div className="panel-scroll" ref={scrollRef}>
+        {current && (
+          <div className="panel-body" key={current.key}>
+            <h2 className="panel-title">
+              <span>{current.label}</span>
+            </h2>
+            {panels[current.key]}
+            <p className="panel-foot">
+              <kbd>←</kbd>
+              <kbd>→</kbd> switch section · <kbd>Esc</kbd> back · updated {profile.updated}
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function MenuShell({ panels }: { panels: Record<SectionKey, React.ReactNode> }) {
   const [active, setActive] = useState<SectionKey | null>(null);
   const [cursor, setCursor] = useState(0);
   const [wipe, setWipe] = useState(0);
   const [intro, setIntro] = useState<{ n: number; key: SectionKey } | null>(null);
+  // After the phone intro the real page must appear exactly as the overlay
+  // showed it, so its entrance animations and transitions are skipped.
+  const [still, setStill] = useState(false);
   const activeRef = useRef<SectionKey | null>(null);
   const pending = useRef<(() => void) | null>(null);
   const timers = useRef<number[]>([]);
@@ -64,34 +157,34 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
   const go = useCallback((next: SectionKey | null, push = true) => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    const apply = () => {
+    const apply = (stillEnter: boolean) => {
       pending.current = null;
       activeRef.current = next;
+      setStill(stillEnter);
       setActive(next);
+      setIntro(null);
       if (next) setCursor(MENU.findIndex((m) => m.key === next));
       if (push) history.pushState(null, "", next ? `#${next}` : location.pathname);
-      requestAnimationFrame(() => panelRef.current?.scrollTo({ top: 0 }));
+      panelRef.current?.scrollTo({ top: 0 });
     };
     if (reduced.current) {
-      apply();
+      apply(true);
       return;
     }
     if (activeRef.current === null && next !== null) {
-      pending.current = apply;
+      pending.current = () => apply(true);
       setIntro((v) => ({ n: (v?.n ?? 0) + 1, key: next }));
-      timers.current.push(window.setTimeout(apply, INTRO_SWAP_MS));
-      timers.current.push(window.setTimeout(() => setIntro(null), INTRO_MS));
+      timers.current.push(window.setTimeout(() => apply(true), INTRO_MS));
       return;
     }
     setWipe((w) => w + 1);
-    timers.current.push(window.setTimeout(apply, SWAP_MS));
+    timers.current.push(window.setTimeout(() => apply(false), SWAP_MS));
   }, []);
 
   const skipIntro = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     pending.current?.();
-    setIntro(null);
   }, []);
 
   // Deep links and back/forward.
@@ -147,35 +240,14 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const current = MENU.find((m) => m.key === active);
+  const shellClass = (open: boolean, extra = "") =>
+    `shell ${open ? "is-open" : "is-home"} ${reducedMotion ? "motion-reduced" : ""} ${extra}`;
 
   return (
-    <div className={`shell ${active ? "is-open" : "is-home"} ${reducedMotion ? "motion-reduced" : ""}`}>
-      <div className="bg" aria-hidden="true">
-        <svg className="burst" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice">
-          {Array.from({ length: 18 }).map((_, i) => {
-            const a = (i / 18) * Math.PI * 2;
-            const b = a + Math.PI / 18;
-            const r = 90;
-            return (
-              <polygon
-                key={i}
-                points={`0,0 ${(Math.cos(a) * r).toFixed(2)},${(Math.sin(a) * r).toFixed(2)} ${(Math.cos(b) * r).toFixed(2)},${(Math.sin(b) * r).toFixed(2)}`}
-              />
-            );
-          })}
-        </svg>
-        <div className="halftone" />
-        <div className="shard shard-1" />
-        <div className="shard shard-2" />
-        <div className="shard shard-3" />
-      </div>
-
+    <div className={shellClass(active !== null, still ? "is-still" : "")}>
+      <Backdrop />
       <DateStamp />
-
-      <button className="motion-toggle" onClick={toggleMotion} aria-pressed={!reducedMotion}>
-        Motion <b>{reducedMotion ? "Off" : "On"}</b>
-      </button>
+      <MotionToggle reduced={reducedMotion} onToggle={toggleMotion} />
 
       {/* HOME */}
       <section className="home" aria-hidden={active !== null} inert={active !== null}>
@@ -233,66 +305,28 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
         </p>
       </section>
 
-      {/* PANEL */}
-      <section className="panel" aria-hidden={active === null} inert={active === null}>
-        <header className="panel-head">
-          <button className="back" onClick={() => go(null)}>
-            <span aria-hidden="true">◀</span> Back <kbd>Esc</kbd>
-          </button>
-          <nav className="tabs" aria-label="Sections">
-            {MENU.map((m) => (
-              <a
-                key={m.key}
-                href={`#${m.key}`}
-                className={m.key === active ? "on" : ""}
-                aria-current={m.key === active ? "page" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (m.key !== active) go(m.key);
-                }}
-              >
-                {m.label}
-              </a>
-            ))}
-          </nav>
-        </header>
-
-        <div className="panel-scroll" ref={panelRef}>
-          {current && (
-            <div className="panel-body" key={current.key}>
-              <h2 className="panel-title">
-                <span>{current.label}</span>
-              </h2>
-              {panels[current.key]}
-              <p className="panel-foot">
-                <kbd>←</kbd>
-                <kbd>→</kbd> switch section · <kbd>Esc</kbd> back · updated {profile.updated}
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+      <PanelView active={active} panels={panels} onBack={() => go(null)} onTab={(k) => go(k)} scrollRef={panelRef} />
 
       {intro && (
         <div className="intro" key={`i${intro.n}`} onClick={skipIntro} aria-hidden="true">
           <div className="intro-dim" />
           <div className="intro-slash" />
           <div className="intro-lines" />
-          <div className="device-fly">
-            <div className="device">
-              <div className="device-screen">
-                <div className="boot-bars">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <p className="boot-label">{MENU.find((m) => m.key === intro.key)?.label}</p>
-                <p className="boot-sub">{MENU.find((m) => m.key === intro.key)?.hint}</p>
+          <div className="phone-rig">
+            {/* The section itself, at full viewport size, clipped to the phone window. */}
+            <div className="phone-page" inert>
+              <div className={shellClass(true, "is-still")}>
+                <Backdrop />
+                <DateStamp />
+                <MotionToggle reduced={reducedMotion} />
+                <PanelView active={intro.key} panels={panels} />
               </div>
-              <span className="device-notch" />
+              <div className="phone-flicker" />
+            </div>
+            <div className="phone-frame">
+              <span className="phone-notch" />
             </div>
           </div>
-          <div className="intro-fill" />
         </div>
       )}
 

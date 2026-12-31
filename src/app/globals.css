@@ -1137,7 +1137,7 @@ a.slab:hover {
   z-index: 30;
   overflow: hidden;
   cursor: pointer;
-  animation: intro-out 1040ms linear forwards;
+  animation: none;
 }
 
 @keyframes intro-out {
@@ -1174,7 +1174,7 @@ a.slab:hover {
   background: var(--red);
   box-shadow: 0 -1.2vh 0 var(--white), 0 1.2vh 0 var(--black);
   transform: translateX(-140%) rotate(-18deg);
-  animation: intro-slash 1040ms forwards;
+  animation: intro-slash 1150ms forwards;
 }
 
 @keyframes intro-slash {
@@ -1205,7 +1205,7 @@ a.slab:hover {
   background: repeating-conic-gradient(rgba(255, 255, 255, 0.22) 0 0.8deg, transparent 0.8deg 7deg);
   mask: radial-gradient(circle, transparent 14%, #000 26%);
   opacity: 0;
-  animation: intro-lines 1040ms steps(1) forwards;
+  animation: intro-lines 1150ms steps(1) forwards;
 }
 
 @keyframes intro-lines {
@@ -1230,193 +1230,163 @@ a.slab:hover {
   }
 }
 
-.device-fly {
+/* Phone rig: everything inside moves together. At scale 1 / rotate 0 the
+   rig exactly covers the viewport. */
+.phone-rig {
+  --pw: min(47vh, 84vw);
+  --ph: min(88vh, calc(84vw * 17 / 9));
+  --py: calc((100vh - var(--ph)) / 2);
+  /* Aim the window at the start of the content column, not the page middle. */
+  --pl: min(max(3vw, calc((100vw - 54rem) / 2 - 1.5rem)), calc(100vw - var(--pw) - 3vw));
+  --pr: calc(100vw - var(--pl) - var(--pw));
+  --dx: calc(50vw - var(--pl) - var(--pw) / 2);
   position: absolute;
-  left: 50%;
-  top: 50%;
-  animation: device-fly 1040ms forwards;
+  inset: 0;
+  transform-origin: calc(var(--pl) + var(--pw) / 2) 50%;
+  animation: rig 1150ms forwards;
 }
 
-/* Fly in from the corner, overshoot the angle, settle, hold, dive in. */
-@keyframes device-fly {
+@keyframes rig {
   0% {
-    transform: translate(-50%, -50%) translate(60vw, 80vh) rotate(52deg) scale(0.45);
+    transform: translate(calc(var(--dx) + 60vw), 85vh) rotate(52deg) scale(0.3);
     animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1);
   }
-  30% {
-    transform: translate(-50%, -50%) rotate(-18deg) scale(1.07);
+  28% {
+    transform: translateX(var(--dx)) rotate(-17deg) scale(0.8);
     animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
   }
-  38% {
-    transform: translate(-50%, -50%) rotate(-9deg) scale(0.98);
+  36% {
+    transform: translateX(var(--dx)) rotate(-9deg) scale(0.72);
     animation-timing-function: ease-out;
   }
-  44%,
-  54% {
-    transform: translate(-50%, -50%) rotate(-12deg) scale(1);
-    animation-timing-function: cubic-bezier(0.8, 0, 0.9, 0.6);
-  }
-  86%,
-  100% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(11);
-  }
-}
-
-.device {
-  position: relative;
-  width: min(290px, 58vw);
-  aspect-ratio: 9 / 17;
-  padding: 12px;
-  background: var(--red);
-  clip-path: polygon(10% 0, 100% 0, 100% 92%, 88% 100%, 0 100%, 0 7%);
-  filter: drop-shadow(10px 10px 0 var(--black));
-}
-
-.device::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  background: var(--white);
-  clip-path: polygon(10% 0, 100% 0, 100% 92%, 88% 100%, 0 100%, 0 7%);
-}
-
-.device-screen {
-  position: relative;
-  height: 100%;
-  background: var(--black);
-  clip-path: polygon(9% 0, 100% 0, 100% 92%, 89% 100%, 0 100%, 0 6%);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1.25rem;
-  overflow: hidden;
-  animation: screen-boot 1040ms steps(1) forwards;
-}
-
-/* Screen: dark, two-frame white flash, then on. */
-@keyframes screen-boot {
-  0% {
-    background: #1a1a1a;
-  }
-  37% {
-    background: var(--white);
-  }
-  41% {
-    background: var(--black);
-  }
-  44% {
-    background: var(--white);
-  }
-  46%,
-  100% {
-    background: var(--black);
-  }
-}
-
-.device-notch {
-  position: absolute;
-  top: 22px;
-  left: 50%;
-  width: 26%;
-  height: 7px;
-  margin-left: -13%;
-  background: var(--red);
-  transform: skewX(-20deg);
-}
-
-.boot-bars {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 1rem;
-}
-
-.boot-bars i {
-  display: block;
-  height: 8px;
-  background: var(--red);
-  transform-origin: left;
-  transform: scaleX(0) skewX(-20deg);
-  animation: boot-bar 1040ms forwards;
-}
-
-.boot-bars i:nth-child(2) {
-  width: 70%;
-  animation-delay: 30ms;
-}
-
-.boot-bars i:nth-child(3) {
-  width: 45%;
-  background: var(--white);
-  animation-delay: 60ms;
-}
-
-@keyframes boot-bar {
-  0%,
-  46% {
-    transform: scaleX(0) skewX(-20deg);
-  }
-  56%,
-  100% {
-    transform: scaleX(1) skewX(-20deg);
-  }
-}
-
-.boot-label {
-  font-family: var(--font-display), sans-serif;
-  text-transform: uppercase;
-  font-size: clamp(2.2rem, 9vw, 3.2rem);
-  line-height: 0.95;
-  color: var(--white);
-  text-shadow: 3px 3px 0 var(--red);
-  opacity: 0;
-  animation: boot-label 1040ms forwards;
-}
-
-.boot-sub {
-  margin-top: 0.5rem;
-  font-family: var(--font-heavy), sans-serif;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--grey);
-  opacity: 0;
-  animation: boot-label 1040ms forwards;
-  animation-delay: 40ms;
-}
-
-@keyframes boot-label {
-  0%,
-  46% {
-    opacity: 0;
-    transform: translateX(-30%) skewX(-20deg);
-  }
+  42%,
   52% {
-    opacity: 1;
-    transform: translateX(4%) skewX(0);
+    transform: translateX(var(--dx)) rotate(-12deg) scale(0.75);
+    animation-timing-function: cubic-bezier(0.75, 0, 0.15, 1);
   }
-  56%,
+  90%,
   100% {
-    opacity: 1;
     transform: none;
   }
 }
 
-/* One-frame white smear as the dive starts. */
-.intro-fill {
+.phone-page {
   position: absolute;
   inset: 0;
-  background: var(--white);
-  opacity: 0;
-  animation: intro-fill 1040ms steps(1) forwards;
+  overflow: hidden;
+  clip-path: inset(var(--py) var(--pr) var(--py) var(--pl) round 14px);
+  animation: phone-window 1150ms forwards;
 }
 
-@keyframes intro-fill {
-  56% {
-    opacity: 0.35;
+@keyframes phone-window {
+  0%,
+  52% {
+    clip-path: inset(var(--py) var(--pr) var(--py) var(--pl) round 14px);
+    animation-timing-function: cubic-bezier(0.75, 0, 0.15, 1);
   }
-  60% {
+  90%,
+  100% {
+    clip-path: inset(0 0 round 0);
+  }
+}
+
+.phone-page > .shell {
+  position: absolute;
+}
+
+/* Screen switching on: dark, two white frames, then the page. */
+.phone-flicker {
+  position: absolute;
+  inset: 0;
+  background: #111;
+  animation: flicker 1150ms steps(1) forwards;
+}
+
+@keyframes flicker {
+  0% {
+    opacity: 1;
+    background: #111;
+  }
+  33% {
+    opacity: 1;
+    background: var(--white);
+  }
+  36% {
+    opacity: 0.4;
+    background: #111;
+  }
+  39% {
+    opacity: 0.8;
+    background: var(--white);
+  }
+  42%,
+  100% {
     opacity: 0;
   }
+}
+
+/* Bezel drawn outside the window; it travels past the viewport edges as the
+   window becomes the screen, so it leaves without fading. */
+.phone-frame {
+  position: absolute;
+  top: var(--py);
+  bottom: var(--py);
+  left: var(--pl);
+  right: var(--pr);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 5px var(--white),
+    0 0 0 18px var(--red),
+    0 0 0 22px var(--black),
+    16px 16px 0 22px var(--black);
+  pointer-events: none;
+  animation: phone-frame 1150ms forwards;
+}
+
+@keyframes phone-frame {
+  0%,
+  52% {
+    top: var(--py);
+    bottom: var(--py);
+    left: var(--pl);
+    right: var(--pr);
+    animation-timing-function: cubic-bezier(0.75, 0, 0.15, 1);
+  }
+  90%,
+  100% {
+    top: -60px;
+    bottom: -60px;
+    left: -60px;
+    right: -60px;
+  }
+}
+
+.phone-notch {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 28%;
+  height: 8px;
+  margin-left: -14%;
+  background: var(--black);
+  transform: skewX(-20deg);
+}
+
+/* After the phone intro: no entrance motion, so the real page matches the
+   last overlay frame exactly. */
+.is-still .home,
+.is-still .panel,
+.is-still .shard {
+  transition: none !important;
+}
+
+.is-still .panel-title span,
+.is-still .card {
+  animation: none !important;
+}
+
+.is-open .burst {
+  animation: none;
 }
 
 @media (max-width: 860px) {
@@ -1535,7 +1505,7 @@ a.slab:hover {
 
 .motion-toggle {
   position: absolute;
-  z-index: 40;
+  z-index: 15;
   left: clamp(4.5rem, 6vw, 6rem);
   bottom: clamp(1rem, 3vh, 2rem);
   border: 2px solid var(--white);
