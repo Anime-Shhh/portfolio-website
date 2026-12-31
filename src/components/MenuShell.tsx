@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import RansomTitle from "./RansomTitle";
+import Figure from "./Figure";
 import { profile } from "@/content";
 
 export type SectionKey = "research" | "experience" | "projects" | "skills" | "contact";
@@ -16,6 +17,10 @@ const MENU: { key: SectionKey; label: string; hint: string }[] = [
 
 const WIPE_MS = 560;
 const SWAP_MS = 240;
+// Device intro (home -> section): fly in + overshoot (0-380ms), hold and
+// boot the screen (380-560), dive into the screen (560-900), fade (900-1040).
+const INTRO_MS = 1040;
+const INTRO_SWAP_MS = 760;
 
 function isKey(v: string): v is SectionKey {
   return MENU.some((m) => m.key === v);
@@ -43,6 +48,9 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
   const [active, setActive] = useState<SectionKey | null>(null);
   const [cursor, setCursor] = useState(0);
   const [wipe, setWipe] = useState(0);
+  const [intro, setIntro] = useState<{ n: number; key: SectionKey } | null>(null);
+  const activeRef = useRef<SectionKey | null>(null);
+  const pending = useRef<(() => void) | null>(null);
   const timers = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -55,6 +63,8 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
     timers.current.forEach(clearTimeout);
     timers.current = [];
     const apply = () => {
+      pending.current = null;
+      activeRef.current = next;
       setActive(next);
       if (next) setCursor(MENU.findIndex((m) => m.key === next));
       if (push) history.pushState(null, "", next ? `#${next}` : location.pathname);
@@ -64,14 +74,29 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
       apply();
       return;
     }
+    if (activeRef.current === null && next !== null) {
+      pending.current = apply;
+      setIntro((v) => ({ n: (v?.n ?? 0) + 1, key: next }));
+      timers.current.push(window.setTimeout(apply, INTRO_SWAP_MS));
+      timers.current.push(window.setTimeout(() => setIntro(null), INTRO_MS));
+      return;
+    }
     setWipe((w) => w + 1);
     timers.current.push(window.setTimeout(apply, SWAP_MS));
+  }, []);
+
+  const skipIntro = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    pending.current?.();
+    setIntro(null);
   }, []);
 
   // Deep links and back/forward.
   useEffect(() => {
     const read = () => {
       const h = location.hash.slice(1);
+      activeRef.current = isKey(h) ? h : null;
       setActive(isKey(h) ? h : null);
       if (isKey(h)) setCursor(MENU.findIndex((m) => m.key === h));
     };
@@ -86,6 +111,11 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      if (intro) {
+        e.preventDefault();
+        skipIntro();
+        return;
+      }
       if (active === null) {
         if (e.key === "ArrowDown" || e.key === "s") {
           e.preventDefault();
@@ -111,7 +141,7 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, cursor, go]);
+  }, [active, cursor, go, intro, skipIntro]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -161,6 +191,8 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
             ))}
           </nav>
         </div>
+
+        <Figure index={cursor} />
 
         <nav className="menu" aria-label="Sections">
           <ul>
@@ -234,6 +266,29 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
           )}
         </div>
       </section>
+
+      {intro && (
+        <div className="intro" key={`i${intro.n}`} onClick={skipIntro} aria-hidden="true">
+          <div className="intro-dim" />
+          <div className="intro-slash" />
+          <div className="intro-lines" />
+          <div className="device-fly">
+            <div className="device">
+              <div className="device-screen">
+                <div className="boot-bars">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <p className="boot-label">{MENU.find((m) => m.key === intro.key)?.label}</p>
+                <p className="boot-sub">{MENU.find((m) => m.key === intro.key)?.hint}</p>
+              </div>
+              <span className="device-notch" />
+            </div>
+          </div>
+          <div className="intro-fill" />
+        </div>
+      )}
 
       {wipe > 0 && (
         <div className="wipe" key={wipe} aria-hidden="true" style={{ "--wipe": `${WIPE_MS}ms` } as React.CSSProperties}>

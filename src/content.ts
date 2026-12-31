@@ -15,6 +15,12 @@ export const profile = {
   updated: "December 2026",
 };
 
+// Silhouette shown on the home menu. Add transparent-background PNG cut-outs
+// (one per menu item: research, experience, projects, skills, contact) to
+// public/avatar/ and list them here, e.g. "/avatar/research.png".
+// While empty, an abstract figure is used.
+export const avatar: { poses: string[] } = { poses: [] };
+
 export type Entry = {
   title: string;
   org: string;
