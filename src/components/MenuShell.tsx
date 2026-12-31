@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import RansomTitle from "./RansomTitle";
 import Figure from "./Figure";
+import { useMotion } from "./useMotion";
 import { profile } from "@/content";
 
 export type SectionKey = "research" | "experience" | "projects" | "skills" | "contact";
@@ -54,10 +55,11 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
   const timers = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const reduced = useRef(false);
+  const { reduced: reducedMotion, toggle: toggleMotion } = useMotion();
+  const reduced = useRef(reducedMotion);
   useEffect(() => {
-    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
+    reduced.current = reducedMotion;
+  }, [reducedMotion]);
 
   const go = useCallback((next: SectionKey | null, push = true) => {
     timers.current.forEach(clearTimeout);
@@ -148,7 +150,7 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
   const current = MENU.find((m) => m.key === active);
 
   return (
-    <div className={`shell ${active ? "is-open" : "is-home"}`}>
+    <div className={`shell ${active ? "is-open" : "is-home"} ${reducedMotion ? "motion-reduced" : ""}`}>
       <div className="bg" aria-hidden="true">
         <svg className="burst" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice">
           {Array.from({ length: 18 }).map((_, i) => {
@@ -171,6 +173,10 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
 
       <DateStamp />
 
+      <button className="motion-toggle" onClick={toggleMotion} aria-pressed={!reducedMotion}>
+        Motion <b>{reducedMotion ? "Off" : "On"}</b>
+      </button>
+
       {/* HOME */}
       <section className="home" aria-hidden={active !== null} inert={active !== null}>
         <div className="home-left">
@@ -192,7 +198,7 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
           </nav>
         </div>
 
-        <Figure index={cursor} />
+        <Figure index={cursor} reduced={reducedMotion} />
 
         <nav className="menu" aria-label="Sections">
           <ul>

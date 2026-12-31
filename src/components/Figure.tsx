@@ -41,7 +41,7 @@ function Shape({ pose }: { pose: number }) {
   );
 }
 
-export default function Figure({ index }: { index: number }) {
+export default function Figure({ index, reduced }: { index: number; reduced: boolean }) {
   // `shown` lags `index` so the pose swaps while the figure is edge-on.
   const [shown, setShown] = useState(index);
   const [spin, setSpin] = useState(0);
@@ -52,8 +52,7 @@ export default function Figure({ index }: { index: number }) {
       first.current = false;
       return;
     }
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    if (reduced) {
       const t = window.setTimeout(() => setShown(index), 0);
       return () => clearTimeout(t);
     }
@@ -63,7 +62,7 @@ export default function Figure({ index }: { index: number }) {
       clearTimeout(t0);
       clearTimeout(t1);
     };
-  }, [index]);
+  }, [index, reduced]);
 
   const photo = avatar.poses[shown];
 
