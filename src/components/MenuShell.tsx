@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import RansomTitle from "./RansomTitle";
-import Figure from "./Figure";
 import { useMotion } from "./useMotion";
 import { profile } from "@/content";
 
@@ -270,8 +269,6 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
           </nav>
         </div>
 
-        <Figure index={cursor} reduced={reducedMotion} />
-
         <nav className="menu" aria-label="Sections">
           <ul>
             {MENU.map((m, i) => (
@@ -286,7 +283,9 @@ export default function MenuShell({ panels }: { panels: Record<SectionKey, React
                   }}
                 >
                   <span className="menu-hl" aria-hidden="true" />
-                  <span className="menu-label">{m.label}</span>
+                  <span className="menu-label" data-text={m.label}>
+                    {m.label}
+                  </span>
                   <span className="menu-hint">{m.hint}</span>
                 </a>
               </li>
