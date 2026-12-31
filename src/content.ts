@@ -146,11 +146,86 @@ export const projects: Project[] = [
   {
     name: "SoundSight",
     blurb: "Environmental sound classification from spectrograms.",
-    date: "2025",
+    date: "Feb 2026",
     href: "https://github.com/Anime-Shhh/SoundSight",
     points: ["ResNet-style CNN trained on ESC-50 mel spectrograms with torchaudio, running on Modal GPUs."],
     tags: ["PyTorch", "torchaudio", "Modal"],
   },
+];
+
+// More projects from GitHub, newest first by when they were started.
+export const moreProjects: Project[] = [
+  {
+    name: "Flight Reservation System",
+    blurb: "Desktop travel-booking app with separate customer, representative, and admin roles.",
+    date: "Apr 2026",
+    href: "https://github.com/Anime-Shhh/Prin-Info-Final",
+    points: [
+      "Java Swing interface over a MySQL database through JDBC: sign-in, flight search and booking, role dashboards, CRUD screens, reports, alerts, and customer Q&A.",
+      "Relational schema and seed data written in SQL, with demo accounts for every role. Built for Rutgers' Principles of Information and Data Management.",
+    ],
+    tags: ["Java", "Swing", "MySQL", "JDBC", "Maven"],
+  },
+  {
+    name: "Course Registration System",
+    blurb: "Command-line enrollment system for students, sections, and schedules.",
+    date: "Feb 2026",
+    href: "https://github.com/Anime-Shhh/softMeth_project1",
+    points: [
+      "Object-oriented Java design covering students, majors, standing, instructors, classrooms, and timed sections, with validation for dates, times, and schedule conflicts.",
+      "Fully documented with Javadoc. Built for Rutgers' Software Methodology course.",
+    ],
+    tags: ["Java", "OOP", "Javadoc"],
+  },
+  {
+    name: "Sonar Radar",
+    blurb: "A sweeping ultrasonic radar with sound detection, built at an IEEE naval hackathon.",
+    date: "Mar 2025",
+    href: "https://github.com/Anime-Shhh/IEEE-Project",
+    points: [
+      "Arduino firmware drives a stepper motor through a full rotation, takes an ultrasonic range reading every 5°, and flags sound peaks from a microphone sensor.",
+      "A Processing sketch reads the serial stream and draws a live radar sweep with the last reading at every angle.",
+    ],
+    tags: ["Arduino", "C++", "Processing", "Hardware"],
+  },
+  {
+    name: "Rotify",
+    blurb: "Turns a PDF into a narrated short-form video with timed subtitles.",
+    date: "Jan 2025",
+    href: "https://github.com/Anime-Shhh/rotify",
+    points: [
+      "Extracts text with PyPDF2, narrates it with gTTS, transcribes the audio with AssemblyAI for word timings, and burns synced captions over gameplay footage with MoviePy.",
+    ],
+    tags: ["Python", "MoviePy", "gTTS", "AssemblyAI"],
+  },
+  {
+    name: "AI Web Scraper",
+    blurb: "Ask questions about any web page and get answers from a local LLM.",
+    date: "Jan 2025",
+    href: "https://github.com/Anime-Shhh/AI-Web-Scraper",
+    points: [
+      "Streamlit app that loads a page in headless Selenium, cleans it with BeautifulSoup, splits it into chunks, and has an Ollama model extract what you asked for.",
+    ],
+    tags: ["Python", "Streamlit", "Selenium", "Ollama"],
+  },
+  {
+    name: "Weather Wallpaper",
+    blurb: "A page whose background follows the live weather and time of day in any city.",
+    date: "Nov 2024",
+    href: "https://github.com/Anime-Shhh/background-changer",
+    points: ["Vanilla JavaScript front end on the OpenWeather API that swaps themed backgrounds and shows current conditions."],
+    tags: ["JavaScript", "HTML", "CSS", "OpenWeather API"],
+  },
+];
+
+// Smaller builds and coursework, newest first.
+export const archive: { name: string; note: string; date: string; href: string; lang: string }[] = [
+  { name: "Agent", note: "CLI coding agent with Gemini function calling and file tools", date: "Aug 2025", href: "https://github.com/Anime-Shhh/Agent", lang: "Python" },
+  { name: "Asteroids", note: "Arcade space shooter with collision and splitting rocks", date: "Jan 2025", href: "https://github.com/Anime-Shhh/Astroid-Game", lang: "Python · Pygame" },
+  { name: "Bookbot", note: "Word and character frequency report for an entire book", date: "Jan 2025", href: "https://github.com/Anime-Shhh/bookbot", lang: "Python" },
+  { name: "Sudoku Solver", note: "Backtracking solver for any valid board", date: "Sep 2024", href: "https://github.com/Anime-Shhh/Sudoku-Solver", lang: "Java" },
+  { name: "Tic-Tac-Toe", note: "Terminal game against a random-move computer", date: "Sep 2024", href: "https://github.com/Anime-Shhh/TicTacToe-C", lang: "C" },
+  { name: "CS112", note: "Data structures assignments from Rutgers CS112", date: "Spring 2024", href: "https://github.com/Anime-Shhh/CS112", lang: "Java" },
 ];
 
 export const skills: { group: string; items: string[] }[] = [

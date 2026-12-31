@@ -4,6 +4,8 @@ import {
   research,
   featured,
   projects,
+  moreProjects,
+  archive,
   skills,
   education,
   type Entry,
@@ -147,6 +149,35 @@ export function ProjectsSection() {
       {projects.map((x, i) => (
         <ProjectCard key={x.name} p={x} index={i + 1} />
       ))}
+
+      <h3 className="subhead" style={{ "--i": projects.length + 1 } as React.CSSProperties}>
+        <span>More projects</span>
+      </h3>
+      {moreProjects.map((x, i) => (
+        <ProjectCard key={x.name} p={x} index={projects.length + 2 + i} />
+      ))}
+
+      <h3 className="subhead" style={{ "--i": projects.length + moreProjects.length + 2 } as React.CSSProperties}>
+        <span>Archive</span>
+      </h3>
+      <article className="card" style={{ "--i": projects.length + moreProjects.length + 3 } as React.CSSProperties}>
+        <div className="card-inner">
+          <ul className="archive">
+            {archive.map((a) => (
+              <li key={a.name}>
+                <span className="archive-date">{a.date}</span>
+                <span className="archive-main">
+                  <Ext href={a.href} className="archive-name">
+                    {a.name} ↗
+                  </Ext>
+                  <span className="archive-note">{a.note}</span>
+                </span>
+                <span className="archive-lang">{a.lang}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
     </div>
   );
 }

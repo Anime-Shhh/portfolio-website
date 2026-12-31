@@ -871,6 +871,91 @@ a.slab:hover {
   letter-spacing: 0.06em;
 }
 
+/* Project subheads + archive */
+
+.subhead {
+  margin-top: 1.5rem;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1;
+  animation: card-in 480ms var(--pop) both;
+  animation-delay: calc(140ms + var(--i) * 80ms);
+}
+
+.subhead span {
+  display: inline-block;
+  background: var(--white);
+  color: var(--black);
+  padding: 0.08em 0.3em 0;
+  transform: rotate(-2deg) skewX(-8deg);
+  box-shadow: 0.08em 0.08em 0 var(--red);
+}
+
+.is-still .subhead {
+  animation: none !important;
+}
+
+.archive {
+  display: grid;
+}
+
+.archive li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr auto;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
+}
+
+.archive li:last-child {
+  border-bottom: 0;
+}
+
+.archive-date {
+  font-family: var(--font-heavy), sans-serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+
+.archive-main {
+  display: grid;
+}
+
+.archive-name {
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.archive-name:hover {
+  color: var(--red);
+}
+
+.archive-note {
+  color: var(--grey);
+  font-size: 0.9rem;
+}
+
+.archive-lang {
+  font-family: var(--font-heavy), sans-serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--grey);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .archive li {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Skills */
 
 .skills {
